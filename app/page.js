@@ -1,5 +1,6 @@
 import Sidebar from "@/components/Sidebar";
 import Split from "@/components/Split";
+import AppIcon from "@/components/AppIcon";
 import TiltCard from "@/components/TiltCard";
 import DemoLoop from "@/components/DemoLoop";
 import KnowledgeGraph from "@/components/KnowledgeGraph";
@@ -242,13 +243,14 @@ export default function Home() {
             </div>
             <ul className="contact-cards">
               {[
-                ["GitHub", "@Tahleels", LINKS.github],
-                ["LinkedIn", "/in/tahleel-shaikh", LINKS.linkedin],
-                ["Topmate", "@tahleel", LINKS.topmate],
-                ["Email", "tahleelshaikh404", `mailto:${LINKS.email}`],
-              ].map(([name, handle, href]) => (
+                ["GitHub", "@Tahleels", LINKS.github, "github"],
+                ["LinkedIn", "/in/tahleel-shaikh", LINKS.linkedin, "linkedin"],
+                ["Topmate", "@tahleel", LINKS.topmate, "topmate"],
+                ["Email", "tahleelshaikh404", `mailto:${LINKS.email}`, "gmail"],
+              ].map(([name, handle, href, icon]) => (
                 <li key={name}>
                   <Ext href={href} className="contact-card">
+                    <AppIcon name={icon} />
                     <span className="contact-card-name">{name}</span>
                     <span className="label">{handle}</span>
                     <span className="contact-card-arrow" aria-hidden="true">
