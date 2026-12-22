@@ -1,14 +1,17 @@
 "use client";
 
 // The hero's 3D piece: an agent graph (a faceted core with nodes and links orbiting it),
-// lit in Scalify's palette and re-screened through Scalify's own print pass, a 45 degree
+// lit in the portfolio's gold palette and re-screened through Scalify's own print pass, a 45 degree
 // halftone with animated film grain. Drawn with React Three Fiber.
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { useTheme } from "./useTheme";
 
-const PALETTE = ["#e042ff", "#7f39ff", "#fa8100", "#00b2ff", "#f7f300", "#7cd941"];
+const PALETTE = ["#d6a13a", "#f2c14e", "#e08a1e", "#9c6b2f", "#b5562d", "#ead7b0"];
+const BG = { light: "#efede8", dark: "#0a0a0a" };
+const LINE = { light: "#1a1208", dark: "#d9c7a3" };
 
 const VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
@@ -89,7 +92,7 @@ function useGraph() {
   }, []);
 }
 
-function Graph({ still }) {
+function Graph({ still, theme }) {
   const group = useRef();
   const core = useRef();
   const { nodes, lines } = useGraph();
@@ -110,11 +113,11 @@ function Graph({ still }) {
     <group ref={group} rotation={[0.25, 0.6, 0]}>
       <mesh ref={core}>
         <icosahedronGeometry args={[1.05, 1]} />
-        <meshStandardMaterial color="#7f39ff" roughness={0.45} metalness={0.1} flatShading />
+        <meshStandardMaterial color="#d6a13a" roughness={0.32} metalness={0.55} flatShading />
       </mesh>
       <mesh scale={1.32}>
         <icosahedronGeometry args={[1.05, 1]} />
-        <meshBasicMaterial color="#e042ff" wireframe transparent opacity={0.28} />
+        <meshBasicMaterial color="#f2c14e" wireframe transparent opacity={0.32} />
       </mesh>
       {nodes.map((n, i) => (
         <mesh key={i} position={n.p} scale={n.s}>
@@ -123,14 +126,14 @@ function Graph({ still }) {
         </mesh>
       ))}
       <lineSegments geometry={lines}>
-        <lineBasicMaterial color="#1d1d1d" transparent opacity={0.32} />
+        <lineBasicMaterial color={LINE[theme]} transparent opacity={theme === "dark" ? 0.28 : 0.32} />
       </lineSegments>
     </group>
   );
 }
 
 // Takes over rendering: scene to a texture, then the print pass to the screen.
-function PrintPass() {
+function PrintPass({ theme }) {
   const { gl, scene, camera, size } = useThree();
   const pass = useMemo(() => {
     const target = new THREE.WebGLRenderTarget(2, 2, { samples: 4 });
@@ -162,6 +165,11 @@ function PrintPass() {
     pass.material.dispose();
   }, [pass]);
 
+  useEffect(() => {
+    // Grain reads stronger on black, so it is eased off in the dark theme.
+    pass.uniforms.uGrain.value = theme === "dark" ? 0.12 : 0.22;
+  }, [theme, pass]);
+
   useFrame((state) => {
     pass.uniforms.uTime.value = state.clock.elapsedTime;
     gl.setRenderTarget(pass.target);
@@ -174,6 +182,7 @@ function PrintPass() {
 }
 
 export default function HeroScene() {
+  const theme = useTheme();
   const [still, setStill] = useState(false);
   const [visible, setVisible] = useState(true);
   const wrap = useRef();
@@ -200,12 +209,12 @@ export default function HeroScene() {
         frameloop={still || !visible ? "demand" : "always"}
         gl={{ antialias: false, powerPreference: "high-performance" }}
       >
-        <color attach="background" args={["#fcfaf8"]} />
+        <color attach="background" args={[BG[theme]]} />
         <ambientLight intensity={0.55} />
         <directionalLight position={[4, 5, 6]} intensity={2.2} color="#fff4e6" />
-        <directionalLight position={[-5, -2, -3]} intensity={1.1} color="#00b2ff" />
-        <Graph still={still} />
-        <PrintPass />
+        <directionalLight position={[-5, -2, -3]} intensity={1.2} color="#ffb347" />
+        <Graph still={still} theme={theme} />
+        <PrintPass theme={theme} />
       </Canvas>
     </div>
   );

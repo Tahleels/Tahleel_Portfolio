@@ -27,7 +27,7 @@ export const FEATURED = [
       { label: "Live app", href: "https://scalify-h1wo.onrender.com" },
       { label: "Repo", href: "https://github.com/Tahleels/scalify" },
     ],
-    colours: ["#e042ff", "#7f39ff", "#1d1d1d"],
+    colours: ["#f2c14e", "#d6a13a", "#140e06"],
   },
   {
     id: "panchayat",
@@ -43,7 +43,7 @@ export const FEATURED = [
       { label: "Live app", href: "https://panchayat-ai-nine.vercel.app" },
       { label: "Code", href: "https://github.com/Tahleels/Panchayat-AI" },
     ],
-    colours: ["#fa8100", "#eb2a2e", "#1d1d1d"],
+    colours: ["#e08a1e", "#b5562d", "#140e06"],
   },
   {
     id: "repoflare",
@@ -58,7 +58,7 @@ export const FEATURED = [
       { label: "Sample report", href: "https://repoflare.vercel.app" },
       { label: "Code", href: "https://github.com/Tahleels/repoflare" },
     ],
-    colours: ["#00b2ff", "#7f39ff", "#1d1d1d"],
+    colours: ["#ead7b0", "#9c6b2f", "#140e06"],
   },
 ];
 
@@ -115,15 +115,19 @@ export const EXPERIENCE = [
         type: "Full-time",
         when: "Oct 2026 to present",
         current: true,
-        points: ["Joined full-time on 20 October 2026, building AI systems for production."],
+        points: [
+          "Lead AI for sales and marketing: an end-to-end marketing automation pipeline that runs from lead generation through to automated quote and outreach emails.",
+          "Architected AI Hub, a natural-language-to-SQL platform: ask your company's data a question in plain English, and BI agents return dashboards, infographic reports, slide decks and written reports.",
+          "Designed a feedback loop for the AI Hub assistant: positive and negative ratings act as rewards and penalties, so its answers improve from user corrections over time.",
+        ],
       },
       {
         title: "Junior AI Engineer",
         when: "Mar 2025 to Sep 2025",
         points: [
-          "Designed and shipped a queue-based RPA orchestration engine (Python + UiPath CLI), reliably running 20+ scheduled automations without conflicts.",
-          "Cut manual scheduling effort by roughly 90% by replacing ad-hoc coordination with a single durable queue.",
+          "Designed and shipped a queue-based AI workflow orchestrator (Python + UiPath CLI) with safe single-runner execution, running 20+ scheduled automations without conflicts and cutting manual scheduling effort by roughly 90%.",
           "Built a LangChain-powered conversational control layer behind a Flask REST API, letting operators reschedule and query automations in natural language.",
+          "Contributed agent and retrieval features to Maxnet's internal AI business insights platform, and supported production LLM integration through prompt tuning, testing and debugging.",
         ],
       },
     ],
@@ -148,3 +152,11 @@ export const EDUCATION = [
   { school: "Ajeenkya DY Patil School of Engineering", when: "2020 to 2023" },
 ];
 export const CGPA = "CGPA 8.21 in B.E. Computer Engineering";
+
+// Recognition and community, shown beside education.
+export const RECOGNITION = [
+  { what: "All India Rank 263", where: "Naukri Campus Young Turks" },
+  { what: "McKinsey.org Forward Program", where: "2026" },
+  { what: "Core Team Member", where: "GDG Pune, 2026" },
+  { what: "Machine Learning Specialization", where: "DeepLearning.AI and Stanford" },
+];

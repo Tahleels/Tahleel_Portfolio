@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from "react";
 
-const LEVELS = ["var(--cell-0)", "#e6d7ff", "#c09bff", "#9a63ff", "#7f39ff"];
+const LEVELS = ["var(--cell-0)", "#f1dfb0", "#e8c46f", "#d6a13a", "#9c6b2f"];
 
 async function getJSON(url, ms = 8000) {
   const ctl = new AbortController();

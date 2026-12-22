@@ -1,10 +1,11 @@
 import HeroCanvas from "@/components/HeroCanvas";
+import ThemeToggle from "@/components/ThemeToggle";
 import TiltCard from "@/components/TiltCard";
 import DemoLoop from "@/components/DemoLoop";
 import GitHubStats from "@/components/GitHubStats";
 import ContactForm from "@/components/ContactForm";
 import CopyEmail from "@/components/CopyEmail";
-import { CGPA, EDUCATION, EXPERIENCE, FEATURED, GITHUB_USER, LINKS, PROJECTS } from "@/content/site";
+import { CGPA, EDUCATION, EXPERIENCE, FEATURED, GITHUB_USER, LINKS, PROJECTS, RECOGNITION } from "@/content/site";
 
 function Ext({ href, children, className = "" }) {
   const external = href.startsWith("http");
@@ -38,9 +39,12 @@ export default function Home() {
           <a href="#open-source">Open source</a>
           <a href="#contact">Contact</a>
         </nav>
-        <a className="btn btn--ink btn--sm" href={LINKS.resume} download>
-          Résumé
-        </a>
+        <div className="top-actions">
+          <ThemeToggle />
+          <a className="btn btn--ink btn--sm" href={LINKS.resume} download>
+            Résumé
+          </a>
+        </div>
       </header>
 
       <main id="main">
@@ -183,8 +187,17 @@ export default function Home() {
                 ))}
               </ul>
               <p className="edu-cgpa">{CGPA}</p>
+              <p className="label label--dot edu-sub">Recognition</p>
+              <ul>
+                {RECOGNITION.map((r) => (
+                  <li key={r.what}>
+                    <span>{r.what}</span>
+                    <span className="label">{r.where}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <TiltCard className="mentor print" max={6} style={{ "--c1": "#f7f300", "--c2": "#fa8100", "--c3": "#e042ff" }}>
+            <TiltCard className="mentor print" max={6} style={{ "--c1": "#f7dc8a", "--c2": "#f2c14e", "--c3": "#e08a1e" }}>
               <p className="label">Work with me</p>
               <p className="mentor-title">1:1 sessions on Topmate</p>
               <p>Agentic AI, retrieval systems and shipping LLM products to production.</p>
@@ -241,7 +254,7 @@ export default function Home() {
 
       <footer className="foot">
         <span>© 2026 Tahleel Shaikh</span>
-        <span className="label">Next.js · Three.js · built in the Scalify print style</span>
+        <span className="label">Next.js · Three.js · golden print style</span>
       </footer>
     </>
   );

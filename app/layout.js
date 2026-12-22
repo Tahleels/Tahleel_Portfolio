@@ -1,19 +1,13 @@
-import localFont from "next/font/local";
+import { IBM_Plex_Mono, Inter, Oswald } from "next/font/google";
 import "./globals.css";
 
-const sans = localFont({
-  src: "../public/fonts/instrument-sans-latin-wdth-normal.woff2",
-  variable: "--font-sans",
-  weight: "400 700",
-  display: "swap",
-});
+// Self-hosted at build time by next/font, so no request goes to Google from the page.
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const display = Oswald({ subsets: ["latin"], weight: ["700"], variable: "--font-display", display: "swap" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-mono", display: "swap" });
 
-const mono = localFont({
-  src: "../public/fonts/azeret-mono-latin-wght-normal.woff2",
-  variable: "--font-mono",
-  weight: "100 900",
-  display: "swap",
-});
+// Runs before first paint so the saved (or system) theme shows with no flash.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("portfolio-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}`;
 
 const SITE = "https://tahleel-portfolio.vercel.app";
 const DESC =
@@ -47,7 +41,11 @@ export const metadata = {
   robots: { index: true, follow: true },
 };
 
-export const viewport = { themeColor: "#fcfaf8", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#efede8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ], width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 const PERSON = {
   "@context": "https://schema.org",
@@ -61,7 +59,10 @@ const PERSON = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" data-theme="light" className={`${sans.variable} ${display.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <a className="skip" href="#main">
           Skip to content
