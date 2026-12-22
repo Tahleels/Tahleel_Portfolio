@@ -267,7 +267,8 @@
 .mentor .btn { margin-top: auto; }
 
 /* ---------- GitHub ---------- */
-.gh { display: grid; gap: 1.1rem; }
+.gh { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+.gh > * { min-width: 0; }
 .gh-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .gh-count { display: grid; gap: 0.3rem; padding: 1.3rem 1.4rem; border: var(--hair) solid var(--line); border-radius: var(--r-m); background: var(--surface); }
 .gh-num { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 650; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }

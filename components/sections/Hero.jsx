@@ -42,7 +42,7 @@ export default function Hero() {
             <div className="me-orb">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/me/me.webp"
+                src="/me/tahleel-2026-12.webp"
                 alt="Tahleel Shaikh"
                 width="900"
                 height="900"

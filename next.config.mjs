@@ -23,6 +23,7 @@ const nextConfig = {
   // A stray lock file one folder up would otherwise be taken as the workspace root.
   turbopack: { root: fileURLToPath(new URL(".", import.meta.url)) },
   async headers() {
+    // Browsers keep these files for a week: to change an image or video, give it a new file name.
     const longCache = "public, max-age=604800, s-maxage=31536000, stale-while-revalidate=604800";
     return [
       {

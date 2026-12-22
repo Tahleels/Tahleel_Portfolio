@@ -3,7 +3,7 @@
 // Live pull-request counts and the contribution calendar, from /api/github-stats.
 // If the server has no token, it falls back to GitHub's public search API for the counts.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const LEVELS = ["var(--cell-0)", "#f1dfb0", "#e8c46f", "#d6a13a", "#9c6b2f"];
 
@@ -23,6 +23,13 @@ export default function GitHubStats({ user }) {
   const [counts, setCounts] = useState(null);
   const [cal, setCal] = useState(null);
   const [note, setNote] = useState("Loading live GitHub data…");
+
+  // On a narrow screen the calendar scrolls sideways: open it on the latest weeks.
+  const scroller = useRef(null);
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [cal]);
 
   useEffect(() => {
     let live = true;
@@ -84,7 +91,7 @@ export default function GitHubStats({ user }) {
               <span className="label">{cal.total.toLocaleString("en-IN")} contributions in the last year</span>
             )}
           </div>
-          <div className="gh-scroll">
+          <div className="gh-scroll" ref={scroller}>
             <div className="gh-months" aria-hidden="true">
               {cal.months.map((m, i) => (
                 <span key={i}>{m}</span>
