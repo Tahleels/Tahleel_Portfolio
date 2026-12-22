@@ -157,6 +157,8 @@ export const CGPA = "CGPA 8.21 in B.E. Computer Engineering";
 
 // Recognition and community, shown beside education.
 export const RECOGNITION = [
+  { what: "1st Place, Avengers: Age of Innovation", where: "MMIT Pune, 2026" },
+  { what: "Smart India Hackathon 2025", where: "Cleared the college round" },
   { what: "All India Rank 263", where: "Naukri Campus Young Turks" },
   { what: "McKinsey.org Forward Program", where: "2026" },
   { what: "Core Team Member", where: "GDG Pune, 2026" },
