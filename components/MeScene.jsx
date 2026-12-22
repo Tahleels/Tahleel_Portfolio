@@ -2,7 +2,8 @@
 
 // Me, in 2.5D. The cut-out photo is laid on a finely divided plane and pushed forward by a
 // depth map (head and shoulders rounded out), then lit from that depth and given film grain.
-// I turn to follow the pointer, can be dragged about 35 degrees each way, and settle back.
+// I lean slightly toward the pointer, turn up to about 14 degrees when dragged, and settle back
+// facing front. The turn never narrows the photo: the plane is stretched to keep its width.
 
 import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -46,8 +47,8 @@ void main() {
 }`;
 
 const ASPECT = 1080 / 1068;
-const MAX_Y = 0.62; // about 35 degrees
-const MAX_X = 0.22;
+const MAX_Y = 0.24; // about 14 degrees, only while dragging
+const MAX_X = 0.12;
 
 function Me({ still, drag }) {
   const group = useRef();
@@ -79,13 +80,15 @@ function Me({ still, drag }) {
     if (!g) return;
     material.uniforms.uTime.value = state.clock.elapsedTime;
     const d = drag.current;
-    const idle = still ? 0 : Math.sin(state.clock.elapsedTime * 0.5) * 0.06;
+    const idle = still ? 0 : Math.sin(state.clock.elapsedTime * 0.5) * 0.025;
     // While dragging, follow the drag; otherwise follow the pointer and settle.
-    const ty = d.active ? d.y : d.follow.x * 0.38 + idle;
-    const tx = d.active ? d.x : -d.follow.y * 0.14;
+    const ty = d.active ? d.y : d.follow.x * 0.1 + idle;
+    const tx = d.active ? d.x : -d.follow.y * 0.05;
     const k = d.active ? 0.35 : Math.min(1, dt * 4);
     g.rotation.y += (Math.max(-MAX_Y, Math.min(MAX_Y, ty)) - g.rotation.y) * k;
     g.rotation.x += (Math.max(-MAX_X, Math.min(MAX_X, tx)) - g.rotation.x) * k;
+    // A turned plane looks narrower; stretch it back so the photo always keeps its real width.
+    g.scale.set(1 / Math.cos(g.rotation.y), 1 / Math.cos(g.rotation.x), 1);
     // Light swings with the turn, so the face reads as round.
     material.uniforms.uLight.value.set(-0.5 - g.rotation.y * 0.8, 0.6 + g.rotation.x, 1);
   });
@@ -120,8 +123,8 @@ export default function MeScene() {
       d.follow.x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.9)));
       d.follow.y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 0.9)));
       if (d.active) {
-        d.y = d.oy + (e.clientX - d.sx) / 180;
-        d.x = d.ox + (e.clientY - d.sy) / 400;
+        d.y = d.oy + (e.clientX - d.sx) / 320;
+        d.x = d.ox + (e.clientY - d.sy) / 700;
       }
     };
     const onUp = () => (drag.current.active = false);
@@ -142,8 +145,8 @@ export default function MeScene() {
     d.active = true;
     d.sx = e.clientX;
     d.sy = e.clientY;
-    d.oy = d.follow.x * 0.38;
-    d.ox = -d.follow.y * 0.14;
+    d.oy = d.follow.x * 0.1;
+    d.ox = -d.follow.y * 0.05;
     d.y = d.oy;
     d.x = d.ox;
   };
