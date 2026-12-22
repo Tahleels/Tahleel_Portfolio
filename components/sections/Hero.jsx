@@ -16,7 +16,7 @@ export default function Hero() {
       >
         <div className="hero-copy">
           <p className="label label--band">
-            AI Engineer · Maxnet Technologies · Pune
+            Founding AI Engineer · Maxnet Technologies · Pune
           </p>
           <Split as="h1" text="Tahleel" />
           <p className="hero-line">
@@ -57,7 +57,7 @@ export default function Hero() {
       <section className="glance" aria-label="At a glance">
         <div className="glance-item">
           <p className="label label--dot">Now</p>
-          <p className="glance-big">AI Engineer, Maxnet</p>
+          <p className="glance-big">Founding AI Engineer, Maxnet</p>
           <p className="glance-small">
             Full-time since Oct 2026 · leading AI for sales and marketing
           </p>

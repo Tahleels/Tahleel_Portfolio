@@ -57,7 +57,7 @@ const PERSON = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Tahleel Shaikh",
-  jobTitle: "AI Engineer",
+  jobTitle: "Founding AI Engineer",
   worksFor: { "@type": "Organization", name: "Maxnet Technologies" },
   url: SITE,
   sameAs: ["https://github.com/Tahleels", "https://www.linkedin.com/in/tahleel-shaikh", "https://topmate.io/tahleel/"],

@@ -50,7 +50,7 @@ export default function Sidebar({ links }) {
       <a href="#home" className="side-brand">
         tahleel
       </a>
-      <p className="side-role">AI Engineer</p>
+      <p className="side-role">Founding AI Engineer</p>
       <p className="side-line">Agents, retrieval and evals that hold up outside the demo.</p>
 
       <nav className="side-nav" aria-label="Sections">
