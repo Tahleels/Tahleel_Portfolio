@@ -34,7 +34,7 @@ export const FEATURED = [
     id: "panchayat",
     icon: "/icons/panchayat.webp",
     name: "Panchayat AI",
-    kicker: "Multi-agent council",
+    kicker: "Build with Gemini: Pune Metro Edition · GDG Pune",
     line: "Ask a what-if. A council of agents argues it out.",
     desc: "A live council of AI agents researches the question, debates it in the open, fact-checks itself against the web and hands you the trade-offs instead of one confident answer.",
     tags: ["Google ADK", "Gemini", "Next.js", "Python"],
