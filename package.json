@@ -4,7 +4,7 @@
   "private": true,
   "description": "Portfolio of Tahleel Shaikh: Next.js and Three.js, in the Scalify theme.",
   "engines": {
-    "node": ">=20.9"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "next dev",
