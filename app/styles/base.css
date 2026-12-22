@@ -1,0 +1,210 @@
+/* The portfolio: white by default, gold accents, Scalify's grain and print bands. */
+:root {
+  /* The portfolio's own golden palette (light), with Scalify's grain and print material on top.
+     Token names are kept from the Scalify build so every rule below re-themes from here. */
+  --limestone: #ffffff;   /* page */
+  --paper: #f7f5f1;       /* raised section */
+  --surface: #ffffff;     /* cards and inputs */
+  --vinyl: #0a0a0a;       /* ink */
+  --ink-2: #55514b;
+  --ink-3: #8a847c;
+  --line: #ebe7e0;
+  --line-2: #d9d2c6;
+  --quartz: #d6a13a;      /* gold */
+  --led: #9c6b2f;         /* bronze */
+  --bakelite: #e08a1e;    /* amber */
+  --brass: #f2c14e;       /* honey */
+  --clay: #b5562d;        /* copper */
+  --glass: #ead7b0;       /* champagne */
+  --phosphor: #6f8f2f;
+  --cell-0: #efebe4;
+  --on-print: #140e06;    /* text on the bright print cards, the same in both themes */
+  --accent-rgb: 214 161 58;
+  --shadow-rgb: 20 14 6;
+  --glow-a: rgb(214 161 58 / 0.10);
+  --glow-b: rgb(224 138 30 / 0.06);
+  --glow-c: rgb(156 107 47 / 0.05);
+  --topbar: rgb(239 237 232 / 0.8);
+  --grain-op: 0.09;
+  --grain-blend: multiply;
+  --hero-glow: rgb(214 161 58 / 0.2);
+  color-scheme: light;
+
+  --r-s: 10px;
+  --r-m: 16px;
+  --r-l: 26px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(1.1rem, 4vw, 3rem);
+  --max: 1200px;
+  --side: 268px;
+  --hair: 1px;
+  --ink-band: #17110a;
+
+  --noise: url("/noise.png");
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --limestone: #0a0a0a;
+  --paper: #111110;
+  --surface: #161514;
+  --vinyl: #f0ede6;
+  --ink-2: #bcb5aa;
+  --ink-3: #847d73;
+  --line: #2a2723;
+  --line-2: #3c3730;
+  --quartz: #e3b24f;
+  --led: #c08a45;
+  --cell-0: #1f1d1a;
+  --accent-rgb: 227 178 79;
+  --shadow-rgb: 0 0 0;
+  --glow-a: rgb(214 161 58 / 0.16);
+  --glow-b: rgb(224 138 30 / 0.09);
+  --glow-c: rgb(156 107 47 / 0.12);
+  --topbar: rgb(10 10 10 / 0.72);
+  --grain-op: 0.16;
+  --grain-blend: soft-light;
+  --hero-glow: rgb(214 161 58 / 0.16);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: clip;
+  scroll-padding-top: 1rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--limestone);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 640px at 88% -8%, var(--glow-a), transparent 62%),
+    radial-gradient(900px 560px at -12% 38%, var(--glow-b), transparent 60%),
+    radial-gradient(1000px 700px at 70% 105%, var(--glow-c), transparent 60%),
+    var(--limestone);
+}
+body {
+  transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
+  color: var(--vinyl);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Film grain across the page background, as on Scalify. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1; /* behind the content: backgrounds stay grainy, text stays crisp */
+  pointer-events: none;
+  background: var(--noise);
+  opacity: var(--grain-op);
+  mix-blend-mode: var(--grain-blend);
+}
+
+img, video { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.03em; line-height: 1.02; }
+.hero h1, .sec-head h2, .feat h3, .gh-num { font-family: var(--font-display), "Arial Narrow", sans-serif; font-weight: 700; text-transform: uppercase; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+::selection { background: var(--quartz); color: #140e06; }
+
+:focus-visible {
+  outline: 2px solid var(--led);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 200;
+  padding: 0.6rem 1rem;
+  background: var(--vinyl);
+  color: var(--limestone);
+  border-radius: var(--r-s);
+  text-decoration: none;
+}
+.skip:focus { top: 1rem; }
+
+/* Mono labels, Scalify's second face. */
+.label {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.label--dot::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.6rem;
+  border-radius: 50%;
+  background: var(--quartz);
+  vertical-align: 0.05em;
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.18);
+}
+.label--light { color: rgb(255 255 255 / 0.78); }
+
+/* ---------- Buttons and links ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 2.9rem;
+  padding: 0 1.3rem;
+  border-radius: 999px;
+  border: var(--hair) solid var(--vinyl);
+  font: 600 0.95rem/1 var(--font-sans), sans-serif;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-out), background 0.2s, color 0.2s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+.btn--ink { background: var(--vinyl); color: var(--limestone); }
+.btn--ink:hover { background: var(--led); border-color: var(--led); }
+.btn--line { background: transparent; color: var(--vinyl); }
+.btn--line:hover { background: var(--vinyl); color: var(--limestone); }
+.btn--paper { background: var(--limestone); color: var(--vinyl); border-color: var(--limestone); }
+.btn--paper:hover { background: var(--brass); border-color: var(--brass); }
+.btn--gold { background: var(--quartz); color: #140e06; border-color: var(--quartz); }
+.btn--gold:hover { background: var(--brass); border-color: var(--brass); }
+.btn--sm { min-height: 2.4rem; padding: 0 1rem; font-size: 0.88rem; }
+.btn:disabled { opacity: 0.6; cursor: progress; transform: none; }
+
+.link,
+.link-light {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: color 0.2s;
+}
+.link:hover { color: var(--led); }
+.link-light { color: #fff; text-decoration-color: rgb(255 255 255 / 0.5); }
+.link-light:hover { text-decoration-color: #fff; }

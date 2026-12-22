@@ -1,0 +1,63 @@
+/* Breakpoints, reduced motion and print. Loaded after the section styles on purpose. */
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .grid-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feat--wide > .tilt-inner { flex-direction: column; }
+  .feat--wide .feat-media { margin: 0.8rem 0.8rem 0; min-height: 0; aspect-ratio: 16 / 10; }
+  .feat--wide .feat-body { padding-left: clamp(1.1rem, 2.2vw, 1.6rem); }
+  .kg { grid-template-columns: 1fr; }
+}
+
+/* Phones and small tablets: the sidebar becomes a top bar with a scrolling section list. */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side {
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    padding: 0.75rem var(--pad);
+    overflow: visible;
+  }
+  .side-role, .side-line, .side-connect, .side-social { display: none; }
+  .side-foot { margin: 0 0 0 auto; }
+  .side-nav {
+    order: 3;
+    width: 100%;
+    display: flex;
+    overflow-x: auto;
+    margin: 0;
+    padding: 0.25rem;
+    border-radius: 14px;
+    scrollbar-width: none;
+  }
+  .side-nav a { flex: none; padding: 0.55rem 0.8rem; }
+  .side-nav a::before { display: none; }
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .hero-me { width: min(100%, 460px); justify-self: center; }
+  .featured { grid-template-columns: 1fr; }
+  .exp-co { grid-template-columns: 1fr; gap: 1rem; }
+  .edu-row, .contact-grid { grid-template-columns: 1fr; }
+  .glance { grid-template-columns: 1fr; }
+  .glance-item, .glance-item + .glance-item { padding: 1rem 0; border-left: 0; }
+  .glance-item + .glance-item { border-top: var(--hair) solid var(--line); }
+}
+
+@media (max-width: 560px) {
+  body { font-size: 1rem; }
+  .grid-projects, .cf-two { grid-template-columns: 1fr; }
+  .gh-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .gh-count { padding: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+@media print {
+  body::after, .side, .hero-me { display: none; }
+  .shell { display: block; }
+}

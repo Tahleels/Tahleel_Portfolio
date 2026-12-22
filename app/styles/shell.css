@@ -1,0 +1,115 @@
+/* The black sidebar, the page frame and the print bands. */
+
+/* ---------- Shell: the black sidebar and the page ---------- */
+.shell { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: 100vh; }
+.main { min-width: 0; }
+
+.side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 2rem 1.5rem 1.6rem;
+  background: #050505;
+  color: #f0ede6;
+  overflow-y: auto;
+  z-index: 40;
+}
+.side-brand {
+  font: 600 0.9rem/1 var(--font-mono), monospace;
+  letter-spacing: 0.32em;
+  text-decoration: none;
+}
+.side-brand::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.7rem;
+  border-radius: 50%;
+  background: var(--quartz);
+  vertical-align: 0.1em;
+}
+.side-role { margin-top: 0.8rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.03em; }
+.side-line { font: 400 0.8rem/1.6 var(--font-mono), monospace; color: #9b958c; }
+/* Each featured build carries its app's own icon. */
+.feat-title { display: flex; align-items: center; gap: 0.7rem; }
+.feat-icon { width: 2.4rem; height: 2.4rem; flex-shrink: 0; border-radius: 10px; object-fit: contain; }
+.side-nav {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.6rem;
+  padding: 0.35rem;
+  border-radius: 20px;
+  background: #fff;
+}
+.side-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
+  font: 500 0.82rem/1 var(--font-mono), monospace;
+  color: #0a0a0a;
+  text-decoration: none;
+  transition: background 0.25s, color 0.25s;
+}
+.side-nav a::before { content: ""; width: 0.35rem; height: 0.35rem; border-radius: 50%; background: currentColor; flex: none; }
+.side-num { color: #9b958c; }
+.side-nav a:hover { background: #f1eee8; }
+.side-nav a.is-active { background: #0a0a0a; color: #fff; }
+.side-nav a.is-active::before { background: var(--quartz); }
+.side-nav a.is-active .side-num { color: var(--quartz); }
+.side-foot { margin-top: auto; display: grid; gap: 0.8rem; }
+.side-connect { font-weight: 700; font-size: 0.9rem; letter-spacing: -0.02em; }
+.side-social { display: flex; gap: 0.5rem; }
+.side-social a {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  color: #f0ede6;
+  transition: background 0.2s, color 0.2s;
+}
+.side-social a:hover { background: #1c1b19; color: var(--quartz); }
+.side-social svg { width: 1.15rem; height: 1.15rem; }
+.side-actions { display: flex; align-items: center; gap: 0.6rem; }
+.side .theme-toggle { background: #141312; border-color: #34312c; color: #f0ede6; }
+
+/* ---------- Print bands (Scalify's colour fields, with halftone and grain) ---------- */
+.band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink-band);
+  padding: clamp(2rem, 4.5vw, 3.4rem) max(var(--pad), calc((100% - var(--max)) / 2));
+}
+.band::before,
+.band::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.band::before {
+  background: radial-gradient(circle, rgb(30 10 50 / 0.2) 30%, transparent 34%) 0 0 / 6px 6px;
+  -webkit-mask-image: linear-gradient(195deg, transparent 20%, #000 110%);
+  mask-image: linear-gradient(195deg, transparent 20%, #000 110%);
+}
+.band::after { background: var(--noise); mix-blend-mode: overlay; opacity: 0.7; }
+.band--magenta { background: radial-gradient(130% 125% at 0% 0%, #ffb347 0%, #ff8f8a 15%, #f463c8 36%, #e042ff 58%, #b043ff 80%, #7f39ff 100%); }
+.band--sky { background: radial-gradient(120% 120% at 88% 0%, #c4f1ff 0%, #74d4f7 32%, #35b8ee 66%, #1f9de0 100%); }
+.band--gold { background: radial-gradient(130% 130% at 0% 0%, #ffe39a 0%, #f8c24c 38%, #f2a531 72%, #e3822b 100%); }
+/* The bands are bright in both themes, so everything on them uses light cards and dark ink. */
+.band {
+  --surface: #ffffff;
+  --paper: #fbf8f2;
+  --vinyl: #17110a;
+  --limestone: #ffffff;
+  --ink-2: #4a4239;
+  --ink-3: #7a7065;
+  --line: rgb(23 17 10 / 0.14);
+  --line-2: rgb(23 17 10 / 0.28);
+  color-scheme: light;
+}
+.band .label { color: rgb(23 17 10 / 0.72); }
+.band .sec-sub { color: rgb(23 17 10 / 0.78); }
+.label--band { color: rgb(23 17 10 / 0.8); }

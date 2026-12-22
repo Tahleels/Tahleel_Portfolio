@@ -1,5 +1,10 @@
 import { IBM_Plex_Mono, Inter, Oswald } from "next/font/google";
-import "./globals.css";
+// Order matters: later files override earlier ones.
+import "./styles/base.css";
+import "./styles/shell.css";
+import "./styles/sections.css";
+import "./styles/responsive.css";
+import "./styles/details.css";
 import SmoothScroll from "@/components/SmoothScroll";
 
 // Self-hosted at build time by next/font, so no request goes to Google from the page.

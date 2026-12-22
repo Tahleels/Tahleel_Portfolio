@@ -1,0 +1,100 @@
+/* Theme switch, skills map, hairlines, smooth scroll, headline reveal, scrollbars, contact icons. */
+
+/* Light / dark switch in the top bar. */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: var(--hair) solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--vinyl);
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s var(--ease-out);
+}
+.theme-toggle:hover { border-color: var(--quartz); transform: rotate(-12deg); }
+.theme-toggle:focus-visible { outline: 2px solid var(--quartz); outline-offset: 3px; }
+.theme-toggle svg { width: 1.1rem; height: 1.1rem; }
+.theme-toggle .ico-moon { display: none; }
+[data-theme="dark"] .theme-toggle .ico-sun { display: none; }
+[data-theme="dark"] .theme-toggle .ico-moon { display: block; }
+.edu-sub { margin-top: 1.4rem; }
+
+/* ---------- Skills map ---------- */
+.kg { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(0.9rem, 2vw, 1.4rem); }
+.kg-stage { position: relative; border: var(--hair) solid var(--line); border-radius: var(--r-l); background: var(--surface); overflow: hidden; }
+.kg-stage svg { display: block; width: 100%; height: auto; }
+.kg-wait { aspect-ratio: 1000 / 640; }
+.kg-links line { stroke: var(--line-2); stroke-width: 0.8; transition: stroke 0.25s, opacity 0.25s, stroke-width 0.25s; }
+.kg-links line.is-on { stroke: var(--quartz); stroke-width: 1.6; }
+.kg-links line.is-dim { opacity: 0.25; }
+.kg-node { cursor: pointer; outline: none; transition: opacity 0.25s; }
+.kg-node circle { transition: transform 0.25s var(--ease-out), stroke-width 0.2s; }
+.kg-node text { font: 500 15px var(--font-mono), monospace; fill: var(--ink-2); pointer-events: none; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.kg-node--project circle { fill: var(--quartz); stroke: var(--vinyl); stroke-width: 0.8; }
+.kg-node--project text { font: 650 17px var(--font-sans), sans-serif; fill: var(--vinyl); }
+.kg-node--work circle { fill: var(--vinyl); stroke: var(--quartz); stroke-width: 2; }
+.kg-node--work text { font: 700 18px var(--font-sans), sans-serif; fill: var(--vinyl); }
+.kg-node--skill circle { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1; }
+.kg-node.is-dim { opacity: 0.18; }
+.kg-node.is-focus circle { stroke: var(--quartz); stroke-width: 2.5; transform: scale(1.25); }
+.kg-node:focus-visible circle { stroke: var(--led); stroke-width: 4; }
+.kg-legend { position: absolute; left: 1rem; bottom: 0.8rem; display: flex; gap: 1rem; }
+.kg-key { display: flex; align-items: center; gap: 0.4rem; font: 500 0.7rem/1 var(--font-mono), monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.kg-key::before { content: ""; width: 0.7rem; height: 0.7rem; border-radius: 50%; }
+.kg-key--work::before { background: var(--vinyl); box-shadow: 0 0 0 2px var(--quartz); }
+.kg-key--project::before { background: var(--quartz); }
+.kg-key--skill::before { border: 1px solid var(--ink-2); }
+.kg-panel { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.4rem; border: var(--hair) solid var(--line); border-radius: var(--r-l); background: var(--paper); align-self: start; }
+.kg-panel h3 { font-size: 1.6rem; letter-spacing: -0.035em; }
+.kg-blurb { color: var(--ink-2); font-size: 0.95rem; }
+.kg-sub { margin-top: 0.5rem; }
+.kg-chips { display: grid; gap: 0.15rem; }
+.kg-chips button {
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  font: 600 0.98rem/1.3 var(--font-sans), sans-serif;
+  color: var(--vinyl);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 0.25em;
+}
+.kg-chips button::before { content: "→ "; color: var(--quartz); }
+.kg-chips button:hover { text-decoration-color: var(--quartz); }
+.kg-reset { margin-top: 0.4rem; align-self: flex-start; padding: 0; border: 0; background: none; font: 500 0.75rem/1 var(--font-mono), monospace; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); cursor: pointer; }
+.kg-reset:hover { color: var(--vinyl); }
+
+/* Hairlines: half a pixel on high-density screens, like iOS. */
+@media (min-resolution: 2dppx) {
+  :root { --hair: 0.5px; }
+}
+
+/* Lenis smooth scroll (its recommended base styles). */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Headlines rise word by word from a mask, once (Scalify's reveal). */
+.split .word { display: inline-block; overflow: clip; overflow-clip-margin: 0.12em; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.split .word > span { display: inline-block; transition: transform 0.9s var(--ease-out); }
+.js .split:not(.is-in) .word > span { transform: translateY(130%); }
+@media (prefers-reduced-motion: reduce) {
+  .js .split:not(.is-in) .word > span { transform: none; }
+}
+
+/* Only the page itself shows a scrollbar; inner areas still scroll, without a bar. */
+.side, .gh-scroll, .side-nav { scrollbar-width: none; -ms-overflow-style: none; }
+.side::-webkit-scrollbar, .gh-scroll::-webkit-scrollbar, .side-nav::-webkit-scrollbar { display: none; }
+
+/* Each contact card shows its app's own icon. */
+.app-icon { grid-row: 1 / span 2; grid-column: 1; width: 2.75rem; height: 2.75rem; border-radius: 12px; display: grid; place-items: center; overflow: hidden; }
+.app-icon svg { width: 1.6rem; height: 1.6rem; }
+.app-icon img { width: 100%; height: 100%; object-fit: contain; }
+.app-icon--github { background: #181717; color: #fff; }
+.app-icon--linkedin { background: #0a66c2; color: #fff; }
+.app-icon--topmate, .app-icon--gmail { background: #fff; border: var(--hair) solid var(--line); padding: 0.35rem; }
