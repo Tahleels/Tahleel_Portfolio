@@ -244,6 +244,14 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 .side-role { margin-top: 0.8rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.03em; }
 .side-line { font: 400 0.8rem/1.6 var(--font-mono), monospace; color: #9b958c; }
+/* My photo, as on the original site: grey until you hover it. */
+.side-photo { width: 100%; aspect-ratio: 3 / 2; border-radius: 12px; overflow: hidden; border: 1px solid rgb(255 255 255 / 0.1); background: #111; flex-shrink: 0; }
+.side-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; filter: grayscale(1) contrast(1.05); transition: filter 0.5s var(--ease-out), transform 0.7s var(--ease-out); }
+.side-photo:hover img { filter: grayscale(0); transform: scale(1.04); }
+@media (max-height: 760px) { .side-photo { aspect-ratio: 2 / 1; } }
+/* Each featured build carries its app's own icon. */
+.feat-title { display: flex; align-items: center; gap: 0.7rem; }
+.feat-icon { width: 2.4rem; height: 2.4rem; flex-shrink: 0; border-radius: 10px; object-fit: contain; }
 .side-nav {
   display: grid;
   gap: 0.2rem;
@@ -692,7 +700,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
     padding: 0.75rem var(--pad);
     overflow: visible;
   }
-  .side-role, .side-line, .side-connect, .side-social { display: none; }
+  .side-role, .side-line, .side-connect, .side-social, .side-photo { display: none; }
   .side-foot { margin: 0 0 0 auto; }
   .side-nav {
     order: 3;

@@ -15,6 +15,7 @@ export const GITHUB_USER = "Tahleels";
 export const FEATURED = [
   {
     id: "scalify",
+    icon: "/icons/scalify.svg",
     name: "Scalify",
     kicker: "Built solo · Google DeepMind Gemini 4 Sprints, Pune",
     line: "Learn engineering by playing it.",
@@ -31,6 +32,7 @@ export const FEATURED = [
   },
   {
     id: "panchayat",
+    icon: "/icons/panchayat.webp",
     name: "Panchayat AI",
     kicker: "Multi-agent council",
     line: "Ask a what-if. A council of agents argues it out.",
@@ -47,6 +49,7 @@ export const FEATURED = [
   },
   {
     id: "repoflare",
+    icon: "/icons/repoflare.svg",
     name: "RepoFlare",
     kicker: "IBM Bob 2.0 Hackathon",
     line: "Know exactly what breaks before you ship.",

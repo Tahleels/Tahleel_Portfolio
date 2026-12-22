@@ -88,7 +88,11 @@ export default function Home() {
                 </div>
                 <div className="feat-body">
                   <p className="label">{p.kicker}</p>
-                  <h3>{p.name}</h3>
+                  <h3 className="feat-title">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="feat-icon" src={p.icon} alt="" width="40" height="40" />
+                    {p.name}
+                  </h3>
                   <p className="feat-line">{p.line}</p>
                   <p className="feat-desc">{p.desc}</p>
                   <ul className="tags" aria-label="Built with">

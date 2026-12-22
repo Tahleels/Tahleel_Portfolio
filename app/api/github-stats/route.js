@@ -122,6 +122,68 @@ async function build(login, token) {
   };
 }
 
+// Without a token: the contribution calendar from GitHub's public contributions page,
+// and the pull-request counts from the public search API (which allows a few calls a
+// minute, plenty with the caching above).
+async function publicCount(query) {
+  try {
+    const r = await fetch("https://api.github.com/search/issues?per_page=1&q=" + encodeURIComponent(query), {
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "portfolio-site" },
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j.total_count ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function buildPublic(login) {
+  const [html, merged, open, closed] = await Promise.all([
+    fetch(`https://github.com/users/${login}/contributions`, { headers: { "User-Agent": "portfolio-site" } }).then((r) => {
+      if (!r.ok) throw new Error("contributions " + r.status);
+      return r.text();
+    }),
+    publicCount(`author:${login} type:pr is:merged`),
+    publicCount(`author:${login} type:pr is:open`),
+    publicCount(`author:${login} type:pr is:closed is:unmerged`),
+  ]);
+
+  const days = [];
+  const re = /data-date="(\d{4}-\d{2}-\d{2})"[^>]*?data-level="(\d)"/g;
+  let m;
+  while ((m = re.exec(html))) days.push([m[1], Number(m[2])]);
+  if (!days.length) throw new Error("no contribution days found");
+  days.sort((x, y) => (x[0] < y[0] ? -1 : 1));
+
+  const total = Number((html.match(/([\d,]+)\s+contributions?\s+in the last year/) || [])[1]?.replace(/,/g, "")) || null;
+
+  // Columns are weeks starting on Sunday, as on GitHub.
+  const weeks = [];
+  const months = [];
+  let prevMonth = -1;
+  let week = null;
+  for (const [date, lvl] of days) {
+    const d = new Date(date + "T00:00:00Z");
+    const wd = d.getUTCDay();
+    if (!week || wd === 0) {
+      week = new Array(7).fill(0);
+      weeks.push(week);
+      const mo = d.getUTCMonth();
+      if (mo !== prevMonth && weeks.length > 1) {
+        months.push(MONTHS[mo]);
+        prevMonth = mo;
+      } else {
+        months.push("");
+        if (weeks.length === 1) prevMonth = mo;
+      }
+    }
+    week[wd] = lvl;
+  }
+
+  return { merged, open, closed, totalContributions: total, weeks, months, generatedAt: new Date().toISOString() };
+}
+
 const CDN_CACHE = "public, max-age=0, s-maxage=600, stale-while-revalidate=86400";
 
 function reply(body, status, cache, xCache) {
@@ -136,10 +198,8 @@ export async function GET(request) {
     return reply({ error: "Invalid ?user=" }, 400, CDN_CACHE);
   }
 
+  // With a token, the GraphQL API; without one, GitHub's public pages.
   const token = process.env.GITHUB_TOKEN;
-  if (!token) {
-    return reply({ error: "GITHUB_TOKEN is not configured." }, 503, CDN_CACHE);
-  }
 
   // Layer 2 - warm-instance memo.
   const cached = memo.get(login);
@@ -147,7 +207,7 @@ export async function GET(request) {
 
   try {
     // Layer 3 - collapse concurrent misses into one upstream call.
-    const data = await singleFlight("gh:" + login, () => build(login, token));
+    const data = await singleFlight("gh:" + login, () => (token ? build(login, token).catch(() => buildPublic(login)) : buildPublic(login)));
     memo.set(login, data);
     lastGood.set(login, data);
     return reply(data, 200, CDN_CACHE, "MISS");

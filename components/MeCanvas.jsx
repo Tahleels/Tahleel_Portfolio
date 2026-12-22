@@ -2,17 +2,12 @@
 
 import dynamic from "next/dynamic";
 
-// The neural-network portrait only runs in the browser; until it loads, the flat cut-out stands in.
-const NeuralMe = dynamic(() => import("./NeuralMe"), {
+// The shape-shifting neural network only runs in the browser; until it loads, the space is held.
+const NeuralShapes = dynamic(() => import("./NeuralShapes"), {
   ssr: false,
-  loading: () => (
-    <div className="me me--wait" aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/me/me.webp" alt="" />
-    </div>
-  ),
+  loading: () => <div className="me" aria-hidden="true" />,
 });
 
 export default function MeCanvas() {
-  return <NeuralMe />;
+  return <NeuralShapes />;
 }
