@@ -1,7 +1,8 @@
-import HeroCanvas from "@/components/HeroCanvas";
-import ThemeToggle from "@/components/ThemeToggle";
+import Sidebar from "@/components/Sidebar";
+import MeCanvas from "@/components/MeCanvas";
 import TiltCard from "@/components/TiltCard";
 import DemoLoop from "@/components/DemoLoop";
+import KnowledgeGraph from "@/components/KnowledgeGraph";
 import GitHubStats from "@/components/GitHubStats";
 import ContactForm from "@/components/ContactForm";
 import CopyEmail from "@/components/CopyEmail";
@@ -16,11 +17,10 @@ function Ext({ href, children, className = "" }) {
   );
 }
 
-function SectionHead({ index, title, sub }) {
+function Head({ id, title, sub }) {
   return (
     <header className="sec-head">
-      <span className="label">{index}</span>
-      <h2>{title}</h2>
+      <h2 id={id}>{title}</h2>
       {sub && <p className="sec-sub">{sub}</p>}
     </header>
   );
@@ -28,84 +28,76 @@ function SectionHead({ index, title, sub }) {
 
 export default function Home() {
   return (
-    <>
-      <header className="top">
-        <a href="#home" className="brand">
-          Tahleel<span>.</span>
-        </a>
-        <nav aria-label="Sections" className="top-nav">
-          <a href="#work">Work</a>
-          <a href="#experience">Experience</a>
-          <a href="#open-source">Open source</a>
-          <a href="#contact">Contact</a>
-        </nav>
-        <div className="top-actions">
-          <ThemeToggle />
-          <a className="btn btn--ink btn--sm" href={LINKS.resume} download>
-            Résumé
-          </a>
-        </div>
-      </header>
+    <div className="shell">
+      <Sidebar links={LINKS} />
 
-      <main id="main">
-        {/* ---------- Hero ---------- */}
-        <section id="home" className="hero" aria-label="Introduction">
+      <main id="main" className="main">
+        {/* ---------- 01 Home: a magenta print band with me in 3D ---------- */}
+        <section id="home" className="band band--magenta hero" aria-label="Introduction">
           <div className="hero-copy">
-            <p className="label label--dot">AI Engineer · Maxnet Technologies · Pune</p>
-            <h1>
-              I build AI that <em>holds up</em> outside the demo.
-            </h1>
+            <p className="label label--band">AI Engineer · Maxnet Technologies · Pune</p>
+            <h1>Tahleel</h1>
+            <p className="hero-line">I build AI that holds up outside the demo.</p>
             <p className="hero-lede">
-              Retrieval, multi-agent systems and evals, shipped and put online. Lately: a game that teaches system
+              Multi-agent systems, retrieval and evals, shipped and put online. Lately: a game that teaches system
               design, a council of agents that argues before it answers, and a graph that tells you what your diff breaks.
             </p>
             <div className="hero-cta">
               <a className="btn btn--ink" href="#work">
                 See the work
               </a>
-              <Ext className="btn btn--line" href={LINKS.topmate}>
+              <Ext className="btn btn--paper" href={LINKS.topmate}>
                 Book a 1:1 on Topmate
               </Ext>
             </div>
-            <ul className="hero-facts" aria-label="At a glance">
-              <li>
-                <span className="label">Now</span>AI Engineer, full-time since Oct 2026
-              </li>
-              <li>
-                <span className="label">Stack</span>Python, LangGraph, Gemini, FastAPI, Next.js
-              </li>
-            </ul>
           </div>
-          <HeroCanvas />
+          <div className="hero-me">
+            <MeCanvas />
+            <p className="hero-hint">drag me</p>
+          </div>
         </section>
 
-        {/* ---------- Featured work ---------- */}
-        <section id="work" className="sec" aria-labelledby="work-title">
-          <SectionHead index="01" title={<span id="work-title">Selected work</span>} sub="Three recent builds, each with a demo you can watch and an app you can open." />
+        {/* At a glance, for whoever is hiring. */}
+        <section className="glance" aria-label="At a glance">
+          <div className="glance-item">
+            <p className="label label--dot">Now</p>
+            <p className="glance-big">AI Engineer, Maxnet</p>
+            <p className="glance-small">Full-time since Oct 2026 · leading AI for sales and marketing</p>
+          </div>
+          <div className="glance-item">
+            <p className="label label--dot">Recognition</p>
+            <p className="glance-big">AIR 263 · McKinsey.org Forward</p>
+            <p className="glance-small">Naukri Campus Young Turks · Core Team, GDG Pune</p>
+          </div>
+          <div className="glance-item">
+            <p className="label label--dot">Education</p>
+            <p className="glance-big">B.E. Computer Engineering</p>
+            <p className="glance-small">Savitribai Phule Pune University · {CGPA.replace(" in B.E. Computer Engineering", "")}</p>
+          </div>
+        </section>
+
+        {/* ---------- 02 Work: sky band ---------- */}
+        <section id="work" className="band band--sky work" aria-labelledby="work-title">
+          <Head id="work-title" title="Work" sub="Three recent builds, each with a demo you can watch and an app you can open." />
           <div className="featured">
             {FEATURED.map((p, i) => (
-              <TiltCard
-                key={p.id}
-                className={`feat print ${i === 0 ? "feat--wide" : ""}`}
-                max={i === 0 ? 5 : 8}
-                style={{ "--c1": p.colours[0], "--c2": p.colours[1], "--c3": p.colours[2] }}
-              >
+              <TiltCard key={p.id} className={`feat ${i === 0 ? "feat--wide" : ""}`} max={i === 0 ? 4 : 7}>
                 <div className="feat-media">
                   <DemoLoop src={p.video} poster={p.poster} label={`${p.name} demo, muted loop`} />
                 </div>
                 <div className="feat-body">
-                  <p className="label label--light">{p.kicker}</p>
+                  <p className="label">{p.kicker}</p>
                   <h3>{p.name}</h3>
                   <p className="feat-line">{p.line}</p>
                   <p className="feat-desc">{p.desc}</p>
-                  <ul className="tags tags--light" aria-label="Built with">
+                  <ul className="tags" aria-label="Built with">
                     {p.tags.map((t) => (
                       <li key={t}>{t}</li>
                     ))}
                   </ul>
                   <div className="feat-links">
                     {p.links.map((l, j) => (
-                      <Ext key={l.href} href={l.href} className={j === 0 ? "btn btn--paper" : "link-light"}>
+                      <Ext key={l.href} href={l.href} className={j === 0 ? "btn btn--ink btn--sm" : "link"}>
                         {l.label}
                         <span aria-hidden="true"> ↗</span>
                       </Ext>
@@ -115,8 +107,12 @@ export default function Home() {
               </TiltCard>
             ))}
           </div>
+        </section>
 
-          <h3 className="sub-title">More projects</h3>
+        <section className="sec more" aria-labelledby="more-title">
+          <h3 id="more-title" className="sub-title">
+            More projects
+          </h3>
           <div className="grid-projects">
             {PROJECTS.map((p, i) => (
               <TiltCard key={p.name} className="proj" max={7}>
@@ -143,9 +139,9 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ---------- Experience ---------- */}
+        {/* ---------- 03 Experience ---------- */}
         <section id="experience" className="sec" aria-labelledby="exp-title">
-          <SectionHead index="02" title={<span id="exp-title">Experience</span>} />
+          <Head id="exp-title" title="Experience" />
           <div className="exp">
             {EXPERIENCE.map((c) => (
               <article key={c.company} className="exp-co">
@@ -197,7 +193,7 @@ export default function Home() {
                 ))}
               </ul>
             </div>
-            <TiltCard className="mentor print" max={6} style={{ "--c1": "#f7dc8a", "--c2": "#f2c14e", "--c3": "#e08a1e" }}>
+            <TiltCard className="mentor print" max={6} style={{ "--c1": "#ffd36b", "--c2": "#f6a63b", "--c3": "#e0702a" }}>
               <p className="label">Work with me</p>
               <p className="mentor-title">1:1 sessions on Topmate</p>
               <p>Agentic AI, retrieval systems and shipping LLM products to production.</p>
@@ -208,21 +204,27 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ---------- Open source ---------- */}
-        <section id="open-source" className="sec" aria-labelledby="os-title">
-          <SectionHead
-            index="03"
-            title={<span id="os-title">Open source</span>}
-            sub="My pull request activity and contribution streak, live from GitHub."
+        {/* ---------- 04 Skills map ---------- */}
+        <section id="skills" className="sec" aria-labelledby="skills-title">
+          <Head
+            id="skills-title"
+            title="Skills map"
+            sub="Everything I've built, linked to what I built it with. Hover or tap any node to see its connections."
           />
+          <KnowledgeGraph />
+        </section>
+
+        {/* ---------- 05 Open source ---------- */}
+        <section id="open-source" className="sec" aria-labelledby="os-title">
+          <Head id="os-title" title="Open source" sub="My pull request activity and contribution streak, live from GitHub." />
           <GitHubStats user={GITHUB_USER} />
         </section>
 
-        {/* ---------- Contact ---------- */}
-        <section id="contact" className="sec contact" aria-labelledby="contact-title">
-          <SectionHead index="04" title={<span id="contact-title">Say hi</span>} />
+        {/* ---------- 06 Contact: gold band ---------- */}
+        <section id="contact" className="band band--gold contact" aria-labelledby="contact-title">
+          <Head id="contact-title" title="Say hi" />
           <div className="contact-grid">
-            <div>
+            <div className="contact-main">
               <p className="contact-line">Let&apos;s build something that actually makes an impact.</p>
               <p className="contact-mail">
                 <a href={`mailto:${LINKS.email}`}>{LINKS.email}</a>
@@ -250,12 +252,12 @@ export default function Home() {
             </ul>
           </div>
         </section>
-      </main>
 
-      <footer className="foot">
-        <span>© 2026 Tahleel Shaikh</span>
-        <span className="label">Next.js · Three.js · golden print style</span>
-      </footer>
-    </>
+        <footer className="foot">
+          <span>© 2026 Tahleel Shaikh</span>
+          <span className="label">Next.js · Three.js · designed and built by me</span>
+        </footer>
+      </main>
+    </div>
   );
 }
