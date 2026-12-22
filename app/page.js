@@ -1,6 +1,5 @@
 import Sidebar from "@/components/Sidebar";
 import Split from "@/components/Split";
-import MeCanvas from "@/components/MeCanvas";
 import TiltCard from "@/components/TiltCard";
 import DemoLoop from "@/components/DemoLoop";
 import KnowledgeGraph from "@/components/KnowledgeGraph";
@@ -53,8 +52,12 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-me">
-            <MeCanvas />
-            <p className="hero-hint">tap to rewire</p>
+            <TiltCard as="div" className="me-card" max={10}>
+              <div className="me-orb">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/me/me.webp" alt="Tahleel Shaikh" width="1080" height="1068" fetchPriority="high" />
+              </div>
+            </TiltCard>
           </div>
         </section>
 

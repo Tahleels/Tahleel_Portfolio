@@ -1,6 +1,6 @@
 "use client";
 
-// The black sidebar from the original site: who I am, my photo, numbered sections that light up as
+// The black sidebar from the original site: who I am, numbered sections that light up as
 // you scroll, my links, the resume and the theme switch. On phones it becomes a top bar.
 
 import { useEffect, useState } from "react";
@@ -52,11 +52,6 @@ export default function Sidebar({ links }) {
       </a>
       <p className="side-role">AI Engineer</p>
       <p className="side-line">Agents, retrieval and evals that hold up outside the demo.</p>
-
-      <div className="side-photo">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/profile.jpeg" alt="Tahleel Shaikh" width="1080" height="1068" decoding="async" />
-      </div>
 
       <nav className="side-nav" aria-label="Sections">
         {SECTIONS.map(([id, label], i) => (
