@@ -1,5 +1,5 @@
 /* ============================================================
-   POST /api/contact
+   POST /api/contact  (Next.js route handler)
 
    Backs the contact form in the Contact section. The page also
    shows the address with a copy button, so a visitor who would
@@ -13,9 +13,10 @@
      5. SMTP send (the only expensive step)
 ============================================================ */
 
-"use strict";
+import nodemailer from "nodemailer";
+import { take, clientIp } from "@/lib/ratelimit.js";
 
-const { take, clientIp } = require("./_lib/ratelimit");
+export const runtime = "nodejs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_BODY_BYTES = 20 * 1024;
@@ -28,61 +29,55 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
-module.exports = async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
+function fail(error, status, extra) {
+  return Response.json({ error }, { status, headers: { "Cache-Control": "no-store", ...(extra || {}) } });
+}
 
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
-    return res.status(405).json({ error: "Method not allowed" });
-  }
+export async function POST(request) {
+  // 1 - payload size
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (declared > MAX_BODY_BYTES) return fail("Payload too large.", 413);
 
-  const declared = Number(req.headers["content-length"] || 0);
-  if (declared > MAX_BODY_BYTES) {
-    return res.status(413).json({ error: "Payload too large." });
-  }
-
-  // 2 — rate limit: burst of 8, refilling to 8 per 15 minutes.
-  const gate = take(clientIp(req), 8, 8 / 900);
+  // 2 - rate limit: burst of 8, refilling to 8 per 15 minutes.
+  const gate = take(clientIp(request.headers), 8, 8 / 900);
   if (!gate.allowed) {
-    res.setHeader("Retry-After", String(gate.retryAfter));
-    return res.status(429).json({ error: "Too many messages. Try again shortly." });
+    return fail("Too many messages. Try again shortly.", 429, { "Retry-After": String(gate.retryAfter) });
   }
-  res.setHeader("X-RateLimit-Remaining", String(gate.remaining));
 
-  const body = req.body || {};
-  const { name, email, message, website } = body;
+  let body;
+  try {
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) return fail("Payload too large.", 413);
+    body = JSON.parse(raw || "{}");
+  } catch {
+    return fail("Invalid request body.", 400);
+  }
+  const { name, email, message, website } = body || {};
 
-  // 3 — honeypot: a hidden field only a bot fills in. Answer 200 so
+  // 3 - honeypot: a hidden field only a bot fills in. Answer 200 so
   // the bot records success and does not retry with a new strategy.
-  if (website) return res.status(200).json({ ok: true });
+  if (website) return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
 
-  // 4 — validation
-  if (!name || !email || !message) {
-    return res.status(400).json({ error: "Name, email and message are required." });
-  }
-  if (typeof name !== "string" || name.length > 120) {
-    return res.status(400).json({ error: "Invalid name." });
-  }
+  // 4 - validation
+  if (!name || !email || !message) return fail("Name, email and message are required.", 400);
+  if (typeof name !== "string" || name.length > 120) return fail("Invalid name.", 400);
   if (typeof email !== "string" || email.length > 200 || !EMAIL_RE.test(email)) {
-    return res.status(400).json({ error: "Invalid email address." });
+    return fail("Invalid email address.", 400);
   }
   if (typeof message !== "string" || message.length < 5 || message.length > 4000) {
-    return res.status(400).json({ error: "Message must be 5–4000 characters." });
+    return fail("Message must be 5–4000 characters.", 400);
   }
 
   const required = ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "CONTACT_TO"];
   const missing = required.filter((k) => !process.env[k]);
   if (missing.length) {
     console.error("contact: missing env: " + missing.join(", "));
-    return res.status(503).json({ error: "Mail transport is not configured." });
+    return fail("Mail transport is not configured.", 503);
   }
 
+  // 5 - SMTP send (the only expensive step)
   try {
-    // 5 — required lazily so a cold start that never sends mail
-    // does not pay to load the SMTP client.
-    const nodemailer = require("nodemailer");
     const port = Number(process.env.SMTP_PORT || 465);
-
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port,
@@ -102,9 +97,9 @@ module.exports = async function handler(req, res) {
         `<p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>`
     });
 
-    return res.status(200).json({ ok: true });
+    return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     console.error("contact:", err.message);
-    return res.status(500).json({ error: "Could not send your message. Please email me directly." });
+    return fail("Could not send your message. Please email me directly.", 500);
   }
-};
+}

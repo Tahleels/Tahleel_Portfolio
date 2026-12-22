@@ -1,21 +1,22 @@
 {
   "name": "tahleel-portfolio",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "Portfolio of Tahleel Shaikh — static frontend on the Vercel CDN, with two cache-first serverless endpoints.",
-  "type": "commonjs",
+  "description": "Portfolio of Tahleel Shaikh: Next.js and Three.js, in the Scalify theme.",
   "engines": {
-    "node": ">=18"
+    "node": ">=20.9"
   },
   "scripts": {
-    "dev": "node dev-server.js",
-    "start": "node dev-server.js"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
   },
   "dependencies": {
-    "nodemailer": "^6.9.14"
-  },
-  "devDependencies": {
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2"
+    "@react-three/fiber": "^9.8.2",
+    "next": "^16.5.3",
+    "nodemailer": "^6.10.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
   }
 }

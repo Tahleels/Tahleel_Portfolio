@@ -1,5 +1,5 @@
 /* ============================================================
-   GET /api/github-stats?user=<login>
+   GET /api/github-stats?user=<login>  (Next.js route handler)
 
    Read-only, identical for every visitor — so almost none of this
    traffic should ever reach the function at all.
@@ -16,9 +16,7 @@
    requests a day, because layer 1 already answered the rest.
 ============================================================ */
 
-"use strict";
-
-const { TTLCache, singleFlight, lastGood } = require("./_lib/cache");
+import { TTLCache, singleFlight, lastGood } from "@/lib/cache.js";
 
 const TTL_MS = 10 * 60 * 1000;
 const memo = new TTLCache(32, TTL_MS);
@@ -124,55 +122,43 @@ async function build(login, token) {
   };
 }
 
-module.exports = async function handler(req, res) {
-  if (req.method !== "GET") {
-    res.setHeader("Allow", "GET");
-    return res.status(405).json({ error: "Method not allowed" });
-  }
+const CDN_CACHE = "public, max-age=0, s-maxage=600, stale-while-revalidate=86400";
 
-  const login = String((req.query && req.query.user) || "").trim();
+function reply(body, status, cache, xCache) {
+  const headers = { "Cache-Control": cache };
+  if (xCache) headers["X-Cache"] = xCache;
+  return Response.json(body, { status, headers });
+}
+
+export async function GET(request) {
+  const login = (new URL(request.url).searchParams.get("user") || "").trim();
   if (!/^[A-Za-z0-9-]{1,39}$/.test(login)) {
-    return res.status(400).json({ error: "Invalid ?user=" });
+    return reply({ error: "Invalid ?user=" }, 400, CDN_CACHE);
   }
 
   const token = process.env.GITHUB_TOKEN;
-
-  // Layer 1 — let the CDN answer for everyone else.
-  res.setHeader(
-    "Cache-Control",
-    "public, max-age=0, s-maxage=600, stale-while-revalidate=86400"
-  );
-
   if (!token) {
-    return res.status(503).json({ error: "GITHUB_TOKEN is not configured." });
+    return reply({ error: "GITHUB_TOKEN is not configured." }, 503, CDN_CACHE);
   }
 
-  // Layer 2 — warm-instance memo.
+  // Layer 2 - warm-instance memo.
   const cached = memo.get(login);
-  if (cached) {
-    res.setHeader("X-Cache", "HIT");
-    return res.status(200).json(cached);
-  }
+  if (cached) return reply(cached, 200, CDN_CACHE, "HIT");
 
   try {
-    // Layer 3 — collapse concurrent misses into one upstream call.
+    // Layer 3 - collapse concurrent misses into one upstream call.
     const data = await singleFlight("gh:" + login, () => build(login, token));
     memo.set(login, data);
     lastGood.set(login, data);
-    res.setHeader("X-Cache", "MISS");
-    return res.status(200).json(data);
+    return reply(data, 200, CDN_CACHE, "MISS");
   } catch (err) {
     console.error("github-stats:", err.message);
 
-    // Layer 4 — stale beats broken.
+    // Layer 4 - stale beats broken.
     const stale = lastGood.get(login);
-    if (stale) {
-      res.setHeader("X-Cache", "STALE");
-      return res.status(200).json(Object.assign({}, stale, { stale: true }));
-    }
+    if (stale) return reply(Object.assign({}, stale, { stale: true }), 200, CDN_CACHE, "STALE");
 
     // Don't let a transient upstream failure get cached for 10 min.
-    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=30");
-    return res.status(502).json({ error: "Upstream GitHub request failed." });
+    return reply({ error: "Upstream GitHub request failed." }, 502, "public, max-age=0, s-maxage=30");
   }
-};
+}
