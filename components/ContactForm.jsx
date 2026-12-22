@@ -56,7 +56,7 @@ export default function ContactForm({ resume }) {
           {state.busy ? "Sending…" : "Send message"}
         </button>
         <a className="btn btn--line" href={resume} download>
-          Download résumé
+          Download resume
         </a>
       </div>
       <p className={`cf-status ${state.ok ? "is-ok" : ""}`} role="status" aria-live="polite">

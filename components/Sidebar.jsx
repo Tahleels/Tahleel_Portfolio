@@ -1,7 +1,7 @@
 "use client";
 
 // The black sidebar from the original site: who I am, numbered sections that light up as
-// you scroll, my links, the résumé and the theme switch. On phones it becomes a top bar.
+// you scroll, my links, the resume and the theme switch. On phones it becomes a top bar.
 
 import { useEffect, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
@@ -77,7 +77,7 @@ export default function Sidebar({ links }) {
         </ul>
         <div className="side-actions">
           <a className="btn btn--gold btn--sm" href={links.resume} download>
-            Résumé
+            Resume
           </a>
           <ThemeToggle />
         </div>

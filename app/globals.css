@@ -305,6 +305,18 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .band--magenta { background: radial-gradient(130% 125% at 0% 0%, #ffb347 0%, #ff8f8a 15%, #f463c8 36%, #e042ff 58%, #b043ff 80%, #7f39ff 100%); }
 .band--sky { background: radial-gradient(120% 120% at 88% 0%, #c4f1ff 0%, #74d4f7 32%, #35b8ee 66%, #1f9de0 100%); }
 .band--gold { background: radial-gradient(130% 130% at 0% 0%, #ffe39a 0%, #f8c24c 38%, #f2a531 72%, #e3822b 100%); }
+/* The bands are bright in both themes, so everything on them uses light cards and dark ink. */
+.band {
+  --surface: #ffffff;
+  --paper: #fbf8f2;
+  --vinyl: #17110a;
+  --limestone: #ffffff;
+  --ink-2: #4a4239;
+  --ink-3: #7a7065;
+  --line: rgb(23 17 10 / 0.14);
+  --line-2: rgb(23 17 10 / 0.28);
+  color-scheme: light;
+}
 .band .label { color: rgb(23 17 10 / 0.72); }
 .band .sec-sub { color: rgb(23 17 10 / 0.78); }
 .label--band { color: rgb(23 17 10 / 0.8); }

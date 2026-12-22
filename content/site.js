@@ -55,7 +55,6 @@ export const FEATURED = [
     video: "/videos/repoflare.mp4",
     poster: "/videos/repoflare.jpg",
     links: [
-      { label: "Sample report", href: "https://repoflare.vercel.app" },
       { label: "Code", href: "https://github.com/Tahleels/repoflare" },
     ],
     colours: ["#ead7b0", "#9c6b2f", "#140e06"],
