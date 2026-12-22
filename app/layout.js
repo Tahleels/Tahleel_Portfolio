@@ -1,5 +1,6 @@
 import { IBM_Plex_Mono, Inter, Oswald } from "next/font/google";
 import "./globals.css";
+import SmoothScroll from "@/components/SmoothScroll";
 
 // Self-hosted at build time by next/font, so no request goes to Google from the page.
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -7,7 +8,7 @@ const display = Oswald({ subsets: ["latin"], weight: ["700"], variable: "--font-
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-mono", display: "swap" });
 
 // Runs before first paint so the saved (or system) theme shows with no flash.
-const THEME_SCRIPT = `try{var t=localStorage.getItem("portfolio-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}`;
+const THEME_SCRIPT = `document.documentElement.classList.add("js");try{var t=localStorage.getItem("portfolio-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}`;
 
 const SITE = "https://tahleel-portfolio.vercel.app";
 const DESC =
@@ -68,6 +69,7 @@ export default function RootLayout({ children }) {
           Skip to content
         </a>
         {children}
+        <SmoothScroll />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON) }} />
       </body>
     </html>

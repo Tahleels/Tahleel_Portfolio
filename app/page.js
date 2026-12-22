@@ -1,4 +1,5 @@
 import Sidebar from "@/components/Sidebar";
+import Split from "@/components/Split";
 import MeCanvas from "@/components/MeCanvas";
 import TiltCard from "@/components/TiltCard";
 import DemoLoop from "@/components/DemoLoop";
@@ -20,7 +21,7 @@ function Ext({ href, children, className = "" }) {
 function Head({ id, title, sub }) {
   return (
     <header className="sec-head">
-      <h2 id={id}>{title}</h2>
+      <Split as="h2" id={id} text={title} />
       {sub && <p className="sec-sub">{sub}</p>}
     </header>
   );
@@ -36,7 +37,7 @@ export default function Home() {
         <section id="home" className="band band--magenta hero" aria-label="Introduction">
           <div className="hero-copy">
             <p className="label label--band">AI Engineer · Maxnet Technologies · Pune</p>
-            <h1>Tahleel</h1>
+            <Split as="h1" text="Tahleel" />
             <p className="hero-line">I build AI that holds up outside the demo.</p>
             <p className="hero-lede">
               Multi-agent systems, retrieval and evals, shipped and put online. Lately: a game that teaches system
@@ -53,7 +54,7 @@ export default function Home() {
           </div>
           <div className="hero-me">
             <MeCanvas />
-            <p className="hero-hint">drag me</p>
+            <p className="hero-hint">drag me · tap to rewire</p>
           </div>
         </section>
 
@@ -255,7 +256,7 @@ export default function Home() {
 
         <footer className="foot">
           <span>© 2026 Tahleel Shaikh</span>
-          <span className="label">Next.js · Three.js · designed and built by me</span>
+          <span className="label">Pune, India</span>
         </footer>
       </main>
     </div>
