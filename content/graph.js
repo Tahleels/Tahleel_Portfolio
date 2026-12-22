@@ -7,7 +7,7 @@ const W = "work";
 
 export const GRAPH_NODES = [
   // Work at Maxnet
-  { id: "maxnet", label: "Maxnet Technologies", type: W, blurb: "AI Engineer, full-time since October 2026. Junior AI Engineer before that, from March to September 2025." },
+  { id: "maxnet", label: "Maxnet Technologies", type: W, blurb: "Founding AI Engineer, full-time since October 2026. Consultant in AI engineering before that, from March to September 2025." },
   { id: "aihub", label: "AI Hub", type: P, blurb: "Ask company data a question in plain English; BI agents answer with dashboards, reports and slide decks, and a feedback loop improves the answers." },
   { id: "mktg", label: "Marketing automation", type: P, blurb: "End-to-end sales and marketing pipeline, from lead generation to automated quote and outreach emails." },
   { id: "orch", label: "Workflow orchestrator", type: P, blurb: "Queue-based orchestrator running 20+ scheduled automations without conflicts, with a natural-language control layer." },

@@ -124,7 +124,7 @@ export const EXPERIENCE = [
         ],
       },
       {
-        title: "Junior AI Engineer (Consultant)",
+        title: "Consultant (AI Engineering)",
         when: "Mar 2025 to Sep 2025",
         points: [
           "Designed and shipped a queue-based AI workflow orchestrator (Python + UiPath CLI) with safe single-runner execution, running 20+ scheduled automations without conflicts and cutting manual scheduling effort by roughly 90%.",
