@@ -1,10 +1,10 @@
 "use client";
 
-// Me, as a neural network. About 14,000 neurons start as a layered network, wired densely
-// together, and flow like a liquid into my face: each one takes its place, colour and depth
-// from my cut-out photo and depth map, and the links rewire into a mesh over the face.
-// Scrolling the hero away dissolves me back into the network; tapping rewires me again.
-// The pointer ripples the neurons, and a drag turns me to show the depth.
+// Me, as a neural network, always changing. About 14,000 neurons wait as a slowly spinning,
+// layered network, flow like a liquid into my face, hold, then dissolve back and form again,
+// on a loop. Each neuron takes its place and colour from my cut-out photo, and the links rewire
+// into a mesh over the face. The face is always flat and front-on, at the photo's exact
+// proportions: nothing turns or tilts it. Scrolling away dissolves me; a tap rewires me early.
 // Every position is worked out on the GPU from one progress value, so it stays smooth.
 
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
@@ -14,12 +14,16 @@ import * as THREE from "three";
 const ASPECT = 1080 / 1068;
 const SIZE = 3.2; // height of the portrait in world units
 const COUNT = 14000;
-const MAX_Y = 0.55; // drag turn, about 30 degrees
-const MAX_X = 0.2;
+// One loop, in seconds: form, hold as me, dissolve, rest as the network.
+const FORM = 3.6;
+const HOLD = 4.5;
+const MELT = 3.0;
+const REST = 1.8;
+const LOOP = FORM + HOLD + MELT + REST;
 
 // Shared by points and links, so a link always ends exactly on its two neurons.
 const MORPH = `
-uniform float uProgress, uTime, uPush;
+uniform float uProgress, uTime, uPush, uSpin;
 uniform vec2 uMouse;
 attribute vec3 aStart;
 attribute float aSeed;
@@ -30,7 +34,10 @@ vec3 morph(out float e) {
   float delay = aSeed * 0.32 + (0.5 - position.y / ${SIZE.toFixed(1)}) * 0.28;
   float k = clamp(uProgress * 1.6 - delay, 0.0, 1.0);
   e = ease(k);
-  vec3 p = mix(aStart, position, e);
+  // The waiting network spins slowly on its own axis; the face never turns.
+  float cs = cos(uSpin), sn = sin(uSpin);
+  vec3 s0 = vec3(aStart.x * cs + aStart.z * sn, aStart.y, -aStart.x * sn + aStart.z * cs);
+  vec3 p = mix(s0, position, e);
   // Tendrils: a swirling pull that is strongest mid-flight and gone once in place.
   float w = sin(3.14159 * e);
   float s = aSeed * 6.2831;
@@ -46,7 +53,6 @@ vec3 morph(out float e) {
   float r = length(d);
   float f = smoothstep(0.7, 0.0, r) * uPush;
   p.xy += (d / max(r, 0.001)) * f * 0.07;
-  p.z += f * 0.22;
   return p;
 }`;
 
@@ -119,11 +125,10 @@ function pixels(img, w, h) {
 }
 
 // Sample neurons from the photo: denser along edges (eyes, jaw, hair line) so the face reads.
-function buildNetwork(colorImg, depthImg) {
+function buildNetwork(colorImg) {
   const W = 200;
   const H = Math.round(W / ASPECT);
   const col = pixels(colorImg, W, H);
-  const dep = pixels(depthImg, W, H);
   const lum = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) {
     lum[i] = col[i * 4 + 3] > 120 ? (col[i * 4] * 0.3 + col[i * 4 + 1] * 0.59 + col[i * 4 + 2] * 0.11) / 255 : -1;
@@ -165,7 +170,7 @@ function buildNetwork(colorImg, depthImg) {
     const py = Math.floor(i / W) + rand() - 0.5;
     pos[k * 3] = (px / W - 0.5) * SIZE * ASPECT;
     pos[k * 3 + 1] = (0.5 - py / H) * SIZE - 0.05;
-    pos[k * 3 + 2] = (dep[i * 4] / 255) * 0.7;
+    pos[k * 3 + 2] = 0; // flat, so the face keeps the photo's exact proportions
     // Slightly brighter than the photo, so the face holds up as small dots.
     color[k * 3] = Math.min(1, (col[i * 4] / 255) * 1.12 + 0.04);
     color[k * 3 + 1] = Math.min(1, (col[i * 4 + 1] / 255) * 1.12 + 0.03);
@@ -269,15 +274,15 @@ function buildNetwork(colorImg, depthImg) {
 }
 
 function Network({ still, ctl }) {
-  const group = useRef();
   const { gl, camera, size } = useThree();
-  const [colorTex, depthTex] = useLoader(THREE.TextureLoader, ["/me/me.webp", "/me/me-depth.png"]);
-  const { points, lines } = useMemo(() => buildNetwork(colorTex.image, depthTex.image), [colorTex, depthTex]);
+  const colorTex = useLoader(THREE.TextureLoader, "/me/me.webp");
+  const { points, lines } = useMemo(() => buildNetwork(colorTex.image), [colorTex]);
 
   const uniforms = useMemo(
     () => ({
       uProgress: { value: still ? 1 : 0 },
       uTime: { value: 0 },
+      uSpin: { value: 0 },
       uPush: { value: 0 },
       uMouse: { value: new THREE.Vector2(9, 9) },
       uPx: { value: 2.4 },
@@ -312,32 +317,31 @@ function Network({ still, ctl }) {
     const c = ctl.current;
     const u = uniforms;
     if (!still) u.uTime.value = state.clock.elapsedTime;
-    // Form once on screen; a tap dissolves and reforms; scrolling away dissolves.
+    // The loop: network -> me -> hold -> network, forever. A tap rewires early;
+    // scrolling the hero away dissolves me.
     if (still) u.uProgress.value = 1;
     else {
-      c.form = Math.min(1, c.form + dt / 3.6);
+      c.t += Math.min(dt, 0.1);
+      u.uSpin.value += dt * 0.25;
+      const ph = c.t % LOOP;
+      let loop;
+      if (ph < FORM) loop = ph / FORM;
+      else if (ph < FORM + HOLD) loop = 1;
+      else if (ph < FORM + HOLD + MELT) loop = 1 - (ph - FORM - HOLD) / MELT;
+      else loop = 0;
       if (c.rewire > 0) c.rewire = Math.max(0, c.rewire - dt / 2.6);
       const pulse = c.rewire > 0 ? Math.sin(Math.PI * c.rewire) * 0.85 : 0;
-      const target = Math.max(0, c.form * (1 - c.scroll) - pulse);
+      const target = Math.max(0, loop * (1 - c.scroll) - pulse);
       u.uProgress.value += (target - u.uProgress.value) * Math.min(1, dt * 6);
     }
     // Pointer: place it on the portrait plane.
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
     u.uMouse.value.set(c.px * half * camera.aspect, c.py * half);
     u.uPush.value += ((c.inside && !still ? 1 : 0) - u.uPush.value) * Math.min(1, dt * 5);
-
-    const g = group.current;
-    if (!g) return;
-    const idle = still ? 0 : Math.sin(state.clock.elapsedTime * 0.45) * 0.05;
-    const ty = c.active ? c.y : c.follow.x * 0.12 + idle;
-    const tx = c.active ? c.x : -c.follow.y * 0.06;
-    const k = c.active ? 0.3 : Math.min(1, dt * 3);
-    g.rotation.y += (Math.max(-MAX_Y, Math.min(MAX_Y, ty)) - g.rotation.y) * k;
-    g.rotation.x += (Math.max(-MAX_X, Math.min(MAX_X, tx)) - g.rotation.x) * k;
   });
 
   return (
-    <group ref={group}>
+    <group>
       <lineSegments geometry={lines} material={lineMat} frustumCulled={false} />
       <points geometry={points} material={pointMat} frustumCulled={false} />
     </group>
@@ -347,8 +351,7 @@ function Network({ still, ctl }) {
 export default function NeuralMe() {
   const wrap = useRef();
   const ctl = useRef({
-    form: 0, scroll: 0, rewire: 0, active: false, inside: false,
-    x: 0, y: 0, sx: 0, sy: 0, ox: 0, oy: 0, px: 9, py: 9, follow: { x: 0, y: 0 },
+    t: 0, scroll: 0, rewire: 0, inside: false, px: 9, py: 9,
   });
   const [still, setStill] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -365,22 +368,9 @@ export default function NeuralMe() {
       const r = wrap.current?.getBoundingClientRect();
       if (!r) return;
       const c = ctl.current;
-      c.follow.x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.9)));
-      c.follow.y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 0.9)));
       c.px = ((e.clientX - r.left) / r.width) * 2 - 1;
       c.py = -(((e.clientY - r.top) / r.height) * 2 - 1);
       c.inside = e.pointerType === "mouse" && Math.abs(c.px) < 1 && Math.abs(c.py) < 1;
-      if (c.active) {
-        c.y = c.oy + (e.clientX - c.sx) / 260;
-        c.x = c.ox + (e.clientY - c.sy) / 600;
-      }
-    };
-    const onUp = (e) => {
-      const c = ctl.current;
-      if (!c.active) return;
-      c.active = false;
-      // A tap (no real drag) rewires me.
-      if (Math.hypot(e.clientX - c.sx, e.clientY - c.sy) < 6 && c.rewire === 0) c.rewire = 1;
     };
     // Scrolling the hero out of view dissolves me back into the network.
     const onScroll = () => {
@@ -390,8 +380,6 @@ export default function NeuralMe() {
     };
     const onLeave = () => (ctl.current.inside = false);
     window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     onScroll();
@@ -399,26 +387,18 @@ export default function NeuralMe() {
       mq.removeEventListener("change", onMq);
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 
-  const onDown = (e) => {
-    const c = ctl.current;
-    c.active = true;
-    c.sx = e.clientX;
-    c.sy = e.clientY;
-    c.oy = c.follow.x * 0.12;
-    c.ox = -c.follow.y * 0.06;
-    c.y = c.oy;
-    c.x = c.ox;
+  // A tap rewires me early.
+  const onTap = () => {
+    if (ctl.current.rewire === 0) ctl.current.rewire = 1;
   };
 
   return (
-    <div ref={wrap} className="me" onPointerDown={onDown} aria-hidden="true">
+    <div ref={wrap} className="me" onClick={onTap} aria-hidden="true">
       <Canvas
         flat
         linear

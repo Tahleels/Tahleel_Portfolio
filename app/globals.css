@@ -341,8 +341,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .hero .btn--ink { background: var(--ink-band); color: #fff; border-color: var(--ink-band); }
 .hero .btn--paper { background: #fff; color: var(--ink-band); border-color: #fff; }
 .hero-me { position: relative; align-self: end; margin-bottom: calc(-1 * clamp(2rem, 4.5vw, 3.4rem)); }
-.me { width: 100%; max-width: 100%; overflow: hidden; aspect-ratio: 1 / 1; max-height: 82vh; cursor: grab; touch-action: pan-y; user-select: none; }
-.me:active { cursor: grabbing; }
+.me { width: 100%; max-width: 100%; overflow: hidden; aspect-ratio: 1 / 1; max-height: 82vh; cursor: pointer; user-select: none; }
 .me canvas { display: block; }
 .me--wait img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 .hero-hint {
@@ -432,11 +431,23 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 /* ---------- Featured work (clean cards on the sky band) ---------- */
 .featured { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.9rem, 2vw, 1.4rem); }
 .feat { border-radius: var(--r-l); }
+/* Featured builds are gold; the other projects stay white. */
+.feat {
+  --ink-2: #3b2f1c;
+  --ink-3: #5c4a2c;
+  --line: rgb(23 17 10 / 0.16);
+  --line-2: rgb(23 17 10 / 0.3);
+}
 .feat > .tilt-inner {
+  position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  color: var(--vinyl);
+  background:
+    var(--noise),
+    radial-gradient(120% 140% at 0% 0%, #fff1c4 0%, #ffd978 34%, #f6b947 68%, #ea9a35 100%);
+  background-size: 260px 260px, auto;
+  background-blend-mode: soft-light, normal;
+  color: #17110a;
   box-shadow: 0 28px 60px -32px rgb(10 40 80 / 0.55);
 }
 .tilt.is-tilting.feat > .tilt-inner { box-shadow: 0 40px 80px -34px rgb(10 40 80 / 0.6); }

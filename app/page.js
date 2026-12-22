@@ -54,7 +54,7 @@ export default function Home() {
           </div>
           <div className="hero-me">
             <MeCanvas />
-            <p className="hero-hint">drag me · tap to rewire</p>
+            <p className="hero-hint">tap to rewire</p>
           </div>
         </section>
 
