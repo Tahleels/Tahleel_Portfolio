@@ -97,12 +97,12 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Film grain over the whole page, as on Scalify. */
+/* Film grain across the page background, as on Scalify. */
 body::after {
   content: "";
   position: fixed;
   inset: -50%;
-  z-index: 100;
+  z-index: -1; /* behind the content: backgrounds stay grainy, text stays crisp */
   pointer-events: none;
   background: var(--noise);
   opacity: var(--grain-op);
@@ -431,23 +431,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 /* ---------- Featured work (clean cards on the sky band) ---------- */
 .featured { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.9rem, 2vw, 1.4rem); }
 .feat { border-radius: var(--r-l); }
-/* Featured builds are gold; the other projects stay white. */
-.feat {
-  --ink-2: #3b2f1c;
-  --ink-3: #5c4a2c;
-  --line: rgb(23 17 10 / 0.16);
-  --line-2: rgb(23 17 10 / 0.3);
-}
 .feat > .tilt-inner {
-  position: relative;
   display: flex;
   flex-direction: column;
-  background:
-    var(--noise),
-    radial-gradient(120% 140% at 0% 0%, #fff1c4 0%, #ffd978 34%, #f6b947 68%, #ea9a35 100%);
-  background-size: 260px 260px, auto;
-  background-blend-mode: soft-light, normal;
-  color: #17110a;
+  background: var(--surface);
+  color: var(--vinyl);
   box-shadow: 0 28px 60px -32px rgb(10 40 80 / 0.55);
 }
 .tilt.is-tilting.feat > .tilt-inner { box-shadow: 0 40px 80px -34px rgb(10 40 80 / 0.6); }
@@ -492,12 +480,32 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   gap: clamp(0.9rem, 1.8vw, 1.3rem);
 }
 .proj { border-radius: var(--r-m); }
+.proj {
+  --tint: #ffe1cc;
+  --ink-2: #3d3428;
+  --ink-3: #6a5d4c;
+  --line: rgb(23 17 10 / 0.12);
+  --line-2: rgb(23 17 10 / 0.26);
+  --vinyl: #17110a;
+  color: #17110a;
+  color-scheme: light;
+}
+/* Each of the other projects gets its own soft colour from the site's palette. */
+.proj:nth-child(6n + 2) { --tint: #e6dcff; }
+.proj:nth-child(6n + 3) { --tint: #d2f3e1; }
+.proj:nth-child(6n + 4) { --tint: #d2edff; }
+.proj:nth-child(6n + 5) { --tint: #fff0bd; }
+.proj:nth-child(6n + 6) { --tint: #ffd8ea; }
 .proj > .tilt-inner {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
   padding: 1.5rem;
-  background: var(--surface);
+  background:
+    var(--noise),
+    linear-gradient(150deg, #fffdf9 0%, var(--tint) 85%);
+  background-size: 260px 260px, auto;
+  background-blend-mode: soft-light, normal;
   border: var(--hair) solid var(--line);
   box-shadow: 0 1px 0 rgb(var(--shadow-rgb) / 0.04);
 }
