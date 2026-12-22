@@ -353,7 +353,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   border-radius: 50%;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 40%, #ffffff 0%, #fbeaff 30%, #efc6ff 55%, rgb(224 66 255 / 0) 78%);
+    radial-gradient(circle at 50% 40%, #ffe6d3 0%, #ffbf9f 30%, #ff9a8a 54%, rgb(255 143 138 / 0) 78%);
   -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 56%, transparent 71%);
   mask-image: radial-gradient(circle at 50% 50%, #000 56%, transparent 71%);
   transform: translateZ(30px);

@@ -56,7 +56,7 @@ export default function Home() {
             <TiltCard as="div" className="me-card" max={10}>
               <div className="me-orb">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/me/me.webp" alt="Tahleel Shaikh" width="1080" height="1068" fetchPriority="high" />
+                <img src="/me/me.webp" alt="Tahleel Shaikh" width="900" height="900" fetchPriority="high" />
               </div>
             </TiltCard>
           </div>
